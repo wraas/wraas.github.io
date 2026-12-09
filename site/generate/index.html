@@ -204,6 +204,52 @@
             color: #aaa;
         }
 
+
+        .gif-maker {
+            margin-top: 1.5em;
+        }
+
+        .gif-maker h2 {
+            font-size: 1.1em;
+            color: #fff;
+            margin-bottom: 0.2em;
+        }
+
+        .gif-maker-hint {
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .gif-actions {
+            display: flex;
+            gap: 0.5em;
+            align-items: center;
+            margin-top: 1.2em;
+        }
+
+        .gif-status {
+            color: #aaa;
+            font-size: 0.85em;
+        }
+
+        .gif-result {
+            margin-top: 1em;
+            text-align: center;
+        }
+
+        .gif-result img {
+            max-width: 100%;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+
+        .gif-download {
+            display: inline-block;
+            margin-top: 0.6em;
+            color: #5bcefa;
+            font-size: 0.85em;
+        }
+
         .preview-card-title {
             font-weight: 700;
             color: #fff;
@@ -356,6 +402,30 @@
         </div>
     </div>
 
+    <section class="generator gif-maker" aria-labelledby="gif-maker-title">
+        <h2 id="gif-maker-title">Rick GIF customizer</h2>
+        <p class="gif-maker-hint">Add a caption to the dancing Rick, then share the GIF next to your link.</p>
+
+        <label for="gif-caption">Caption</label>
+        <input type="text" id="gif-caption" maxlength="80" placeholder="e.g. Q3 report attached" spellcheck="false">
+
+        <label for="gif-position">Caption position</label>
+        <select id="gif-position">
+            <option value="bottom">Bottom</option>
+            <option value="top">Top</option>
+        </select>
+
+        <div class="gif-actions">
+            <button class="copy-btn" id="gif-generate" type="button">Make my GIF</button>
+            <span class="gif-status" id="gif-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="gif-result" id="gif-result" hidden>
+            <img id="gif-preview" alt="Rick Astley dancing with your caption" width="320" height="240">
+            <a class="gif-download" id="gif-download" download="rick-custom.gif" href="#">Download GIF</a>
+        </div>
+    </section>
+
     <nav class="bottom-nav" style="display:flex;align-items:center;justify-content:center;gap:1.2em;margin-top:2em;margin-bottom:1em;" aria-label="Site navigation">
         <a href="/" aria-label="Home" class="nav-link" style="color:rgba(255,255,255,0.6);text-decoration:none;display:flex;">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -375,6 +445,44 @@
     </nav>
     </main>
 
+<script src="/generate/gif-maker.js"></script>
+<script>
+        (function () {
+            var btn = document.getElementById("gif-generate");
+            var status = document.getElementById("gif-status");
+            function trackEvent(path, title) {
+                if (typeof goatcounter !== "undefined" && goatcounter.count) {
+                    goatcounter.count({ path: path, title: title, event: true });
+                }
+            }
+            document.getElementById("gif-download").addEventListener("click", function () {
+                trackEvent("gif-download", "Rick GIF download");
+            });
+            btn.addEventListener("click", function () {
+                var caption = document.getElementById("gif-caption").value.trim();
+                if (!caption) {
+                    status.textContent = "Type a caption first.";
+                    return;
+                }
+                btn.disabled = true;
+                status.textContent = "Rick is warming up...";
+                GifMaker.make(caption, document.getElementById("gif-position").value)
+                    .then(GifMaker.toDataUrl)
+                    .then(function (url) {
+                        document.getElementById("gif-preview").src = url;
+                        document.getElementById("gif-download").href = url;
+                        document.getElementById("gif-result").hidden = false;
+                        status.textContent = "Done.";
+                        trackEvent("gif-generate-" + document.getElementById("gif-position").value, "Rick GIF generated");
+                    })
+                    .catch(function () {
+                        trackEvent("gif-generate-error", "Rick GIF generation failed");
+                        status.textContent = "Could not make the GIF. Try again.";
+                    })
+                    .then(function () { btn.disabled = false; });
+            });
+        })();
+</script>
 <script>
         // --- Minimal QR Code generator (no external dependencies) ---
         // Generates version 2-6 QR codes (Model 2) with error correction level L

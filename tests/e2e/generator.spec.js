@@ -378,3 +378,19 @@ test.describe('Link Generator (/generate/) Integration', () => {
     expect(await previewDomain.textContent()).not.toEqual('');
   });
 });
+
+test.describe('Rick GIF customizer (/generate/)', () => {
+  test('generates a captioned GIF preview and download', async ({ page }) => {
+    await page.goto('/generate/');
+    await page.locator('#gif-generate').click();
+    await expect(page.locator('#gif-status')).toHaveText('Type a caption first.');
+
+    await page.locator('#gif-caption').fill('Q3 report attached');
+    await page.locator('#gif-generate').click();
+    await expect(page.locator('#gif-result')).toBeVisible({ timeout: 30000 });
+
+    const src = await page.locator('#gif-preview').getAttribute('src');
+    expect(src).toMatch(/^data:image\/gif;base64,R0lGODdh|^data:image\/gif;base64,R0lGODlh/);
+    expect(await page.locator('#gif-download').getAttribute('href')).toBe(src);
+  });
+});
